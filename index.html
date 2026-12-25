@@ -114,6 +114,19 @@
   .hint { font-size:11px; color:var(--text3); margin-top:-10px; margin-bottom:14px; line-height:1.5; }
   .info-box { background:#fffbf2; border:1px solid #fde68a; border-radius:8px; padding:11px 14px; margin-bottom:14px; font-size:12px; color:#6b5800; line-height:1.6; }
   .info-box strong { font-weight:600; }
+  .guide-intro { padding:1rem 1.5rem 0; font-size:13px; color:var(--text2); line-height:1.6; }
+  .guide-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; padding:1rem 1.5rem 1.5rem; }
+  .guide-section { border:1px solid var(--border); border-radius:8px; padding:14px; }
+  .guide-section h3 { font-size:13px; font-weight:600; margin-bottom:7px; color:var(--navy); }
+  .guide-section ul { padding-left:17px; font-size:12px; color:var(--text2); line-height:1.65; }
+  .guide-section li + li { margin-top:4px; }
+  .guide-section strong { color:var(--text); font-weight:600; }
+  .guide-role-list { columns:2; padding-left:17px; font-size:12px; color:var(--text2); line-height:1.65; }
+  @media(max-width:600px) {
+    .guide-grid { grid-template-columns:1fr; padding:1rem; }
+    .guide-intro { padding:1rem 1rem 0; }
+    .guide-role-list { columns:1; }
+  }
 
   /* ROLES CONFIG */
   .roles-hdr { display:grid; grid-template-columns:1fr 110px 80px 60px; gap:1rem; padding:8px 18px; background:var(--bg3); font-size:11px; font-weight:500; color:var(--text3); border-bottom:1px solid var(--border); }
@@ -372,6 +385,62 @@
     <div id="hidden-names-list"></div>
     <div class="hidden-names-empty" id="hidden-names-empty">
       No names hidden — everyone appears on the leaderboard.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">System rules &amp; operating guide</div>
+    <p class="guide-intro">Use this reference to check what the leaderboard counts, what the sheet must contain, and what admin settings actually change.</p>
+    <div class="guide-grid">
+      <section class="guide-section">
+        <h3>Google Sheet requirements</h3>
+        <ul>
+          <li>The configured Google Sheet must be shared as <strong>Anyone with the link can view</strong>. The app reads data; it does not edit the source sheet.</li>
+          <li>Choose the tab containing the tracking data. If the tab name is blank, the app uses <strong>Sheet1</strong>.</li>
+          <li>A month block is recognized from a title containing <strong>CRG Toastmasters</strong> or <strong>monthly tracking sheet</strong>. The month name is extracted when present; otherwise the block is grouped under <strong>Unknown</strong>. Its header row must contain a <strong>TMOD</strong> column.</li>
+          <li>Put a date-like value starting with a digit in column A and role assignments under their matching column headers. Rows whose first cell is <strong>CRG Team</strong> or contains <strong>criteria</strong> are skipped.</li>
+          <li>Role headers are matched after trimming spaces and ignoring letter case. Unconfigured headers are ignored; add them under Role points config to count them.</li>
+          <li>Recognized dates include <strong>DD/MM/YYYY</strong> and dates containing a month name (with an optional year). A parsed date month can move a row to a different month block.</li>
+        </ul>
+      </section>
+      <section class="guide-section">
+        <h3>Default role points</h3>
+        <ul class="guide-role-list">
+          <li>TMOD — 20</li>
+          <li>Prepared Speech slots 1-6 — 15 each</li>
+          <li>Speech Evaluator slots 1-6 — 12 each</li>
+          <li>General Evaluator — 12</li>
+          <li>TTM — 12</li>
+          <li>Grammarian — 10</li>
+          <li>Ah-counter — 8</li>
+          <li>Timer — 8</li>
+        </ul>
+        <ul>
+          <li>Admins can add, remove, and edit role headers, categories, and points. Save role points, then reload data for changes to take effect.</li>
+          <li>Point fields are configured with a 0-99 range, but saving does not independently validate that range. Scoring counts a member's canonical role at most once per month: for example, multiple Prepared Speech slots earn 15 points total for that member in that month.</li>
+          <li>Role assignments still appear individually in meeting details. Monthly totals are summed across months for All Time; the once-per-role rule starts over each month.</li>
+        </ul>
+      </section>
+      <section class="guide-section">
+        <h3>Rows, names, and events</h3>
+        <ul>
+          <li>A date with a numeric meeting marker like <strong>(#43)</strong> is a regular meeting. Without that marker, a dated row is treated as an <strong>event</strong>: it can appear in Meetings but earns no points and does not add a leaderboard meeting.</li>
+          <li>Blank assignments, <strong>NA</strong>, and <strong>-</strong> are ignored. Comma-separated names in one role cell are treated as separate assignments.</li>
+          <li>Bracketed and parenthetical annotations (such as <strong>[L4P1]</strong> or <strong>(Guest)</strong>) are removed from the ranking name and may be shown in meeting details. Bare level tags and education-session suffixes are also stripped.</li>
+          <li>Empty names and the special value <strong>TCoS</strong> are not counted as assignments.</li>
+          <li>A regular meeting only appears in the meeting breakdown if at least one configured role has an assignment.</li>
+        </ul>
+      </section>
+      <section class="guide-section">
+        <h3>Rankings, privacy, and admin access</h3>
+        <ul>
+          <li>Monthly view uses the selected month; All Time adds each month's points together. Rankings sort by points from highest to lowest; there is no custom tie-break rule.</li>
+          <li>Names in Hidden from leaderboard are matched without regard to letter case and excluded from rankings and the PDF. Hiding a name does not remove its source-sheet data or meeting details.</li>
+          <li>The PDF uses the current ranking and also excludes hidden names.</li>
+          <li>Sheet ID, tab name, role settings, hidden names, and the unlocked-admin flag are stored in this browser's local storage; they are not shared automatically with other admins or browsers.</li>
+          <li><strong>Admin lock is a convenience, not security:</strong> it is enforced in this browser, and the app is a client-side page. Do not treat it as protection for the public sheet or sensitive data.</li>
+        </ul>
+      </section>
     </div>
   </div>
 </div>
